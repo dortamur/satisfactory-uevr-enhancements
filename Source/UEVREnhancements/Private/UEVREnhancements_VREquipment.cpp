@@ -23,6 +23,11 @@ public:
       throwForce = UUEVREnhancements_VREquipment::GetVRThrowForce();
       UUEVREnhancements_VREquipment::DebugLog(FString::Printf(TEXT("TweakSpawnChargedProjectile: Using stored VR parameters: Transform: %s Force: %d"),
              *spawnTransform.ToString(), throwForce));
+      Scope(ChargedWeapon, spawnTransform, throwForce);
+      // Clear only after the original has run: UFGAmmoType::SetFiringTransform (hooked below)
+      // is called from within SpawnChargedProjectile and still needs the VR parameters.
+      UUEVREnhancements_VREquipment::ClearVRThrowParameters();
+      return;
     }
     Scope(ChargedWeapon, spawnTransform, throwForce);
   }
