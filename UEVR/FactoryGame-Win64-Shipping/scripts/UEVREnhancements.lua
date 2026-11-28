@@ -331,6 +331,14 @@ local function init_bridge()
     update_roomscale_mode()
 
     init_controllers()
+
+    -- enable Native Stereo fix if using JoeyHodge's UEVR
+    if (vr.get_controller_type ~= nil) then
+      vr_log("Native Stereo fix enabled")
+      vr.set_mod_value("VR_NativeStereoFix", "true")
+    else
+      vr_log("Native Stereo fix not enabled")
+    end
   end
 end
 
