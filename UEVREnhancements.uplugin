@@ -18,7 +18,7 @@
 		{
 			"Name": "SML",
 			"Enabled": true,
-			"SemVersion": "^3.12.0"
+			"SemVersion": "^3.12.1"
 		}
 	],
 	"Modules": [
@@ -30,7 +30,7 @@
 	],
 	"SemVersion": "1.2.3-alpha1",
 	"AcceptsAnyRemoteVersion": true,
-	"GameVersion": ">=491125",
+	"GameVersion": ">=520140",
 	"RequiredOnRemote": false,
 	"RemoteVersionRange": "1.0.0 - 1.3.0"
 }
