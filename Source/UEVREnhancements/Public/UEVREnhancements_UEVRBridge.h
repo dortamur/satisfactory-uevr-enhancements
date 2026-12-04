@@ -27,7 +27,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void UpdateInputButton(int32 InputButton, bool Pressed);
 
-	/** Called by UEVR plugin. Updates the state of a stick. InputStick is an EVRInputStick value, X/Y are raw XInput values. */
+	/** Called by UEVR plugin. Updates the state of a stick. InputStick is an EVRControllerHand value (Left/Right), X/Y are raw XInput values. */
 	UFUNCTION(BlueprintCallable)
 	void UpdateInputStick(int32 InputStick, int32 X, int32 Y);
 
@@ -98,7 +98,7 @@ public:
 	void CheckInputButtonAction(bool Condition, EVRInputButton Slot);
 
 	/** Called on Tick to translate a stick position into an Input Action. Slot is the (already mirrored) action slot. */
-	void CheckInputStickAction(const FVector2D& Pos, EVRInputStick Slot);
+	void CheckInputStickAction(const FVector2D& Pos, EVRControllerHand Slot);
 
 	/** Returns the left/right swapped equivalent of an input button (used for Left Hand Mode). */
 	static EVRInputButton MirrorInputButton(EVRInputButton InputButton);
@@ -240,9 +240,9 @@ public:
 private:
 	/** Current button and stick states */
 	static constexpr int32 NumInputButtons = static_cast<int32>(EVRInputButton::Count);
-	static constexpr int32 NumInputSticks = static_cast<int32>(EVRInputStick::Count);
+	static constexpr int32 NumInputSticks = static_cast<int32>(EVRControllerHand::None);
 
-	/** Current physical states, indexed by EVRInputButton / EVRInputStick. */
+	/** Current physical states, indexed by EVRInputButton / EVRControllerHand. */
 	bool ButtonStates[NumInputButtons] = {};
 	FVector2D StickStates[NumInputSticks];
 
@@ -252,11 +252,11 @@ private:
 
 	EVRPlayerState PlayerState;
 
-	// Input Action asset paths, indexed by EVRInputButton / EVRInputStick.
+	// Input Action asset paths, indexed by EVRInputButton / EVRControllerHand.
 	static TArray<FName> InputButtonActionPaths;
 	static TArray<FName> InputStickActionPaths;
 
-	// Loaded Input Actions, indexed by EVRInputButton / EVRInputStick. Entries may be null if an asset failed to load.
+	// Loaded Input Actions, indexed by EVRInputButton / EVRControllerHand. Entries may be null if an asset failed to load.
 	UPROPERTY()
 	TArray<TObjectPtr<UInputAction>> InputButtonActions;
 	UPROPERTY()

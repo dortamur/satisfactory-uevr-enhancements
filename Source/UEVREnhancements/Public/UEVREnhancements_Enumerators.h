@@ -81,10 +81,14 @@ enum class EVRInputButton : uint8 {
   Count                 UMETA(Hidden)
 };
 
-/** Analog sticks. Numeric values are mirrored in UEVR profile script (UEVREnhancements.lua) (INPUT_STICK table). */
+/**
+ * Controller hand. Also identifies the analog sticks (Left/Right).
+ * Left/Right numeric values are mirrored in UEVR profile script (UEVREnhancements.lua) (INPUT_STICK table) - keep them in sync!
+ * None must stay last: its value is the number of hands/sticks.
+ */
 UENUM(BlueprintType)
-enum class EVRInputStick : uint8 {
-  Left                  UMETA(DisplayName = "Left Stick"),
-  Right                 UMETA(DisplayName = "Right Stick"),
-  Count                 UMETA(Hidden)
+enum class EVRControllerHand : uint8 {
+  Left                  UMETA(DisplayName = "Left"),
+  Right                 UMETA(DisplayName = "Right"),
+  None                  UMETA(DisplayName = "None")
 };

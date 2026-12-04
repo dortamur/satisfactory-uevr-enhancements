@@ -29,14 +29,14 @@ TArray<FName> UUEVREnhancements_UEVRBridge::InputButtonActionPaths = {
     TEXT("/UEVREnhancements/Inputs/Actions/IA_VRDPadRight")       // DPadRight (new asset)
 };
 
-// Asset paths, in EVRInputStick order.
+// Asset paths, in EVRControllerHand order (Left, Right).
 TArray<FName> UUEVREnhancements_UEVRBridge::InputStickActionPaths = {
     TEXT("/UEVREnhancements/Inputs/Actions/IA_VRLeftStick"),      // Left
     TEXT("/UEVREnhancements/Inputs/Actions/IA_VRRightStick")      // Right
 };
 
 static_assert(static_cast<int32>(EVRInputButton::Count) == 18, "InputButtonActionPaths must match EVRInputButton");
-static_assert(static_cast<int32>(EVRInputStick::Count) == 2, "InputStickActionPaths must match EVRInputStick");
+static_assert(static_cast<int32>(EVRControllerHand::None) == 2, "InputStickActionPaths must match EVRControllerHand (Left, Right)");
 
 UUEVREnhancements_UEVRBridge::UUEVREnhancements_UEVRBridge() {
   // Input Actions are loaded in InitUEVRBridge (the constructor also runs for the CDO).
@@ -245,7 +245,7 @@ void UUEVREnhancements_UEVRBridge::UpdateInputButton(int32 InputButton, bool Pre
   this->ButtonStates[InputButton] = Pressed;
 }
 
-/** Called by UEVR plugin. Updates state of a stick. InputStick is an EVRInputStick value, X/Y are raw XInput values. */
+/** Called by UEVR plugin. Updates state of a stick. InputStick is an EVRControllerHand value (Left/Right), X/Y are raw XInput values. */
 void UUEVREnhancements_UEVRBridge::UpdateInputStick(int32 InputStick, int32 X, int32 Y) {
   if (InputStick < 0 || InputStick >= NumInputSticks) {
     this->DebugLog(FString::Printf(TEXT("UpdateInputStick: invalid input stick %d"), InputStick));
@@ -270,12 +270,12 @@ void UUEVREnhancements_UEVRBridge::UpdateButtonState(bool A, bool B, bool X, boo
 
 /** Deprecated: for older Lua scripts. */
 void UUEVREnhancements_UEVRBridge::UpdateLeftStickState(int32 X, int32 Y) {
-  this->UpdateInputStick(static_cast<int32>(EVRInputStick::Left), X, Y);
+  this->UpdateInputStick(static_cast<int32>(EVRControllerHand::Left), X, Y);
 }
 
 /** Deprecated: for older Lua scripts. */
 void UUEVREnhancements_UEVRBridge::UpdateRightStickState(int32 X, int32 Y) {
-  this->UpdateInputStick(static_cast<int32>(EVRInputStick::Right), X, Y);
+  this->UpdateInputStick(static_cast<int32>(EVRControllerHand::Right), X, Y);
 }
 
 /** Deprecated: for older Lua scripts. */
@@ -328,7 +328,7 @@ void UUEVREnhancements_UEVRBridge::InputActionsTick() {
     this->CheckInputButtonAction(this->ButtonStates[i], Slot);
   }
   for (int32 i = 0; i < NumInputSticks; ++i) {
-    const EVRInputStick Slot = this->LeftHandMode ? (i == 0 ? EVRInputStick::Right : EVRInputStick::Left) : static_cast<EVRInputStick>(i);
+    const EVRControllerHand Slot = this->LeftHandMode ? (i == 0 ? EVRControllerHand::Right : EVRControllerHand::Left) : static_cast<EVRControllerHand>(i);
     this->CheckInputStickAction(this->StickStates[i], Slot);
   }
 }
@@ -368,7 +368,7 @@ void UUEVREnhancements_UEVRBridge::CheckInputButtonAction(bool Condition, EVRInp
 }
 
 /** Called on Tick to translate a stick position into an Input Action. */
-void UUEVREnhancements_UEVRBridge::CheckInputStickAction(const FVector2D& Pos, EVRInputStick Slot) {
+void UUEVREnhancements_UEVRBridge::CheckInputStickAction(const FVector2D& Pos, EVRControllerHand Slot) {
   const int32 Index = static_cast<int32>(Slot);
   const bool last_state = this->LastStickStates[Index];
   UInputAction* Action = this->InputStickActions.IsValidIndex(Index) ? this->InputStickActions[Index].Get() : nullptr;
