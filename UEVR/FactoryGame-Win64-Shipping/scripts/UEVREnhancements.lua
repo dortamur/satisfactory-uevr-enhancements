@@ -36,7 +36,7 @@ local INPUT_BUTTON = {
   Start = 10, Back = 11, LeftShoulder = 12, RightShoulder = 13,
   DPadUp = 14, DPadDown = 15, DPadLeft = 16, DPadRight = 17
 }
--- Input stick ids. MUST match EVRInputStick in UEVREnhancements_Enumerators.h
+-- Input stick ids. MUST match EVRControllerHand (Left/Right) in UEVREnhancements_Enumerators.h
 local INPUT_STICK = { Left = 0, Right = 1 }
 
 -- Controller types. MUST match EVRControllerType in UEVREnhancements_Enumerators.h

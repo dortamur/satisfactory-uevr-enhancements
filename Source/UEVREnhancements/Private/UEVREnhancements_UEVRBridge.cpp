@@ -1,5 +1,6 @@
 
 #include "UEVREnhancements_UEVRBridge.h"
+#include "UEVREnhancements_VRControllerActions.h"
 #include "Math/UnrealMathUtility.h"
 #include "Engine/World.h"
 
@@ -60,26 +61,6 @@ void UUEVREnhancements_UEVRBridge::LoadInputActions() {
     UInputAction* Action = LoadObject<UInputAction>(nullptr, *Path.ToString());
     this->InputStickActions.Add(Action);
     this->DebugLog(FString::Printf(TEXT("%s Input Stick Action: %s"), Action ? TEXT("Loaded") : TEXT("Failed to load"), *Path.ToString()));
-  }
-}
-
-/** Returns the left/right swapped equivalent of an input button (used for Left Hand Mode). */
-EVRInputButton UUEVREnhancements_UEVRBridge::MirrorInputButton(EVRInputButton InputButton) {
-  // TODO: Steam Frame alternate mirrored mapping
-  switch (InputButton) {
-    case EVRInputButton::LeftX:         return EVRInputButton::RightA;
-    case EVRInputButton::LeftY:         return EVRInputButton::RightB;
-    case EVRInputButton::RightA:        return EVRInputButton::LeftX;
-    case EVRInputButton::RightB:        return EVRInputButton::LeftY;
-    case EVRInputButton::LeftClick:     return EVRInputButton::RightClick;
-    case EVRInputButton::RightClick:    return EVRInputButton::LeftClick;
-    case EVRInputButton::LeftGrip:      return EVRInputButton::RightGrip;
-    case EVRInputButton::RightGrip:     return EVRInputButton::LeftGrip;
-    case EVRInputButton::LeftTrigger:   return EVRInputButton::RightTrigger;
-    case EVRInputButton::RightTrigger:  return EVRInputButton::LeftTrigger;
-    case EVRInputButton::LeftShoulder:  return EVRInputButton::RightShoulder;
-    case EVRInputButton::RightShoulder: return EVRInputButton::LeftShoulder;
-    default:                            return InputButton; // Start, Back
   }
 }
 
@@ -314,6 +295,9 @@ void UUEVREnhancements_UEVRBridge::SetControllerType(int32 NewControllerType) {
     this->DebugLog(FString::Printf(TEXT("ControllerType changed: %s"), *UEnum::GetValueAsString(ControllerTypeEnum)));
     this->ControllerType = ControllerTypeEnum;
 
+    // Mapping is about to change: end any held actions so none get stuck
+    this->ReleaseHeldActions();
+
     if (UEVRBridgeControllerTypeChanged.IsBound())
     {
       UEVRBridgeControllerTypeChanged.Broadcast();
@@ -324,11 +308,11 @@ void UUEVREnhancements_UEVRBridge::SetControllerType(int32 NewControllerType) {
 void UUEVREnhancements_UEVRBridge::InputActionsTick() {
   // In Left Hand mode, each physical input drives the mirrored action slot
   for (int32 i = 0; i < NumInputButtons; ++i) {
-    const EVRInputButton Slot = this->LeftHandMode ? MirrorInputButton(static_cast<EVRInputButton>(i)) : static_cast<EVRInputButton>(i);
+    const EVRInputButton Slot = this->LeftHandMode ? UUEVREnhancements_VRControllerActions::MirrorInputButton(static_cast<EVRInputButton>(i), this->ControllerType, true) : static_cast<EVRInputButton>(i);
     this->CheckInputButtonAction(this->ButtonStates[i], Slot);
   }
   for (int32 i = 0; i < NumInputSticks; ++i) {
-    const EVRControllerHand Slot = this->LeftHandMode ? (i == 0 ? EVRControllerHand::Right : EVRControllerHand::Left) : static_cast<EVRControllerHand>(i);
+    const EVRControllerHand Slot = this->LeftHandMode ? UUEVREnhancements_VRControllerActions::MirrorInputStick(static_cast<EVRControllerHand>(i), true) : static_cast<EVRControllerHand>(i);
     this->CheckInputStickAction(this->StickStates[i], Slot);
   }
 }

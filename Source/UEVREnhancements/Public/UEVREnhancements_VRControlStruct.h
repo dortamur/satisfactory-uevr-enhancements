@@ -78,3 +78,70 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	int32 Priority = 0;
 };
+
+/**
+ * Everything that decides which DT_VRControllerMapping row a control resolves to,
+ * plus the settings that decide which physical button that is.
+ * Built by Blueprint (VRControllerActions) and passed into the UUEVREnhancements_VRControllerActions functions.
+ */
+USTRUCT(BlueprintType)
+struct FS_VRControlContext
+{
+	GENERATED_BODY()
+public:
+	/** VRCurrentState (PauseMenu is treated as UIInteract, as in GetVRCurrentState). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	EVRPlayerState State = EVRPlayerState::Default;
+
+	/** VRCurrentGameState (the underlying game state, e.g. Build while a UI is open). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	EVRPlayerState GameState = EVRPlayerState::Default;
+
+	/** Equipped item ID for "E<EquipID>_" rows. Empty = none. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FString EquipID;
+
+	/** Interaction zone ID for "Z<ZoneID>_" rows. Empty = none. Ignored by hint lookups. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FString ZoneID;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	EVRControllerType ControllerType = EVRControllerType::Touch;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	bool bLeftHandMode = false;
+
+	/** In Left Hand Mode, also swap the sticks (and stick clicks). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	bool bMirrorSticks = true;
+};
+
+/** One way to trigger an action: which physical control, on which hand, and the icon to show. */
+USTRUCT(BlueprintType)
+struct FS_VRControlHint
+{
+	GENERATED_BODY()
+public:
+	/** Physical control ID (after Left Hand Mode mirroring), e.g. RightButtonA. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FString Control;
+
+	/** Logical control ID as used in DT_VRControllerMapping row names. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	FString LogicalControl;
+
+	/** Physical hand the control is on. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	EVRControllerHand Hand = EVRControllerHand::None;
+
+	/** True if the action is the control's hold action rather than its tap action. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	bool bHold = false;
+
+	/** HoldIcon if bHold (falling back to TapIcon), otherwise TapIcon. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TObjectPtr<UTexture2D> Icon = nullptr;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	int32 Priority = 0;
+};

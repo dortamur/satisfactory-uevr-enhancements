@@ -1,0 +1,5 @@
+ColumnLimit: 160
+UseTab: Never
+IndentWidth: 2
+TabWidth: 2
+LineEnding: LF
