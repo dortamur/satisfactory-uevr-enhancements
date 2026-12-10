@@ -37,6 +37,9 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	bool Completed = false;
 
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	bool HintAsHold = false;
+
 	/** Action icon shown in button hints for this control. */
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TObjectPtr<UTexture2D> HintIcon = nullptr;

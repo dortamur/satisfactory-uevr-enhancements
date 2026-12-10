@@ -282,7 +282,7 @@ TArray<FS_VRControlHint> UUEVREnhancements_VRControllerActions::FindHintsForActi
     };
 
     if (bTapEvent)
-      AddHint(false);
+      AddHint(Event.HintAsHold);
     if (bHoldEvent)
       AddHint(true);
   }
