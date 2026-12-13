@@ -181,6 +181,16 @@ EVRControllerHand UUEVREnhancements_VRControllerActions::OppositeHand(EVRControl
 
 // ---- Control info ----
 
+bool UUEVREnhancements_VRControllerActions::GetControlInfo(FName ControlID, FS_VRControlInfo &ControlInfo) {
+  ControlInfo = FS_VRControlInfo();
+  UDataTable *Table = GetControlInfoTable();
+  if (!Table) return false;
+  const FS_VRControlInfo *Info = Table->FindRow<FS_VRControlInfo>(ControlID, TEXT("GetControlInfo"), false);
+  if (!Info) return false;
+  ControlInfo = *Info;
+  return true;
+}
+
 /** Physical hand of a control for a controller type: FrameHand on Frame, otherwise TouchHand. None = not on this
  * controller. */
 EVRControllerHand UUEVREnhancements_VRControllerActions::GetControlHand(const FS_VRControlInfo &Info, EVRControllerType ControllerType) {

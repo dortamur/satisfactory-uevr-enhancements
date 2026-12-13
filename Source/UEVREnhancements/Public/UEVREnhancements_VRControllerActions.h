@@ -72,6 +72,9 @@ public:
 
   // ---- Control info ----
 
+  UFUNCTION(BlueprintPure, Category = "UEVR Enhancements|Controller Actions")
+  static bool GetControlInfo(FName ControlID, FS_VRControlInfo &ControlInfo);
+
   /** The physical hand a control is on for a controller type (None = not available on that type). */
   UFUNCTION(BlueprintPure, Category = "UEVR Enhancements|Controller Actions")
   static EVRControllerHand GetControlHand(const FS_VRControlInfo &Info, EVRControllerType ControllerType);
