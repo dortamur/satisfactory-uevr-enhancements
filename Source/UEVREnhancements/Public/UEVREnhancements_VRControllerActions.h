@@ -75,6 +75,10 @@ public:
   UFUNCTION(BlueprintPure, Category = "UEVR Enhancements|Controller Actions")
   static bool GetControlInfo(FName ControlID, FS_VRControlInfo &ControlInfo);
 
+  /** Controller actor a button is on: Right = VRControllerRight (dominant hand), Left = VRControllerLeft (off hand). None = unknown. Buttons only. */
+  UFUNCTION(BlueprintPure, Category = "UEVR Enhancements|Controller Actions")
+  static EVRControllerHand GetControlActorHand(const FS_VRControlContext &Context, FName ControlID);
+
   /** The physical hand a control is on for a controller type (None = not available on that type). */
   UFUNCTION(BlueprintPure, Category = "UEVR Enhancements|Controller Actions")
   static EVRControllerHand GetControlHand(const FS_VRControlInfo &Info, EVRControllerType ControllerType);

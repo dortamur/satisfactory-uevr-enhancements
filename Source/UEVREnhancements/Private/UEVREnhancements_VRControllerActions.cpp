@@ -191,6 +191,21 @@ bool UUEVREnhancements_VRControllerActions::GetControlInfo(FName ControlID, FS_V
   return true;
 }
 
+EVRControllerHand UUEVREnhancements_VRControllerActions::GetControlActorHand(const FS_VRControlContext &Context, FName ControlID) {
+  FS_VRControlInfo Info;
+  if (!GetControlInfo(ControlID, Info) || Info.InputStick != EVRControllerHand::None)
+    return EVRControllerHand::None;
+
+  if (!Context.bLeftHandMode)
+    return GetControlHand(Info, Context.ControllerType);
+
+  // Left-hand mode: find the physical button, then flip its hand because the controller actors are swapped
+  FName PhysicalControl;
+  const FS_VRControlInfo *Physical = FindControlInfoByInput(
+      MirrorInputButton(Info.InputButton, Context.ControllerType, Context.bMirrorSticks), EVRControllerHand::None, PhysicalControl);
+  return Physical ? OppositeHand(GetControlHand(*Physical, Context.ControllerType)) : EVRControllerHand::None;
+}
+
 /** Physical hand of a control for a controller type: FrameHand on Frame, otherwise TouchHand. None = not on this
  * controller. */
 EVRControllerHand UUEVREnhancements_VRControllerActions::GetControlHand(const FS_VRControlInfo &Info, EVRControllerType ControllerType) {
