@@ -33,6 +33,7 @@ public class UEVREnhancements : ModuleRules
 			"SlateCore", "Slate", "UMG",
 			//"InstancedSplines",
 			"RenderCore",
+			"RHI",
 			"CinematicCamera",
 			"Foliage",
 			//"Niagara",

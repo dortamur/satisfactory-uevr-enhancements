@@ -187,6 +187,41 @@ local function init_controllers()
   end
 end
 
+-- Restore the game's occlusion culling (UEVR off by default)
+-- Saves a lot of GPU time. Tested on JoeyHodge's builds (Native Stereo fix on and off) and Praydog's.
+local function enable_occlusion_culling()
+  vr.set_mod_value("VR_DisableHZBOcclusion", "false")
+  vr.set_mod_value("VR_DisableInstanceCulling", "false")
+
+  -- UEVR has already set these to 0 by now, and doesn't set them back
+  local console = api:get_console_manager()
+  for _, name in ipairs({"r.HZBOcclusion", "r.InstanceCulling.OcclusionCull"}) do
+    local cvar = console ~= nil and console:find_variable(name) or nil
+    if cvar ~= nil then
+      cvar:set_int(1)
+      vr_log("Occlusion culling: "..name.."="..tostring(cvar:get_int()))
+    else
+      vr_log("Occlusion culling: "..name.." not found")
+    end
+  end
+end
+
+-- Enable the Native Stereo fix if this UEVR build supports it for Satisfactory's renderer (JoeyHodge's builds).
+-- The support flag is "true"/"false", or "" if the build doesn't have it.
+local function init_native_stereo_fix()
+  local supported = vr:get_mod_value("VR_NativeStereoFixModularRendererSupported")
+  local rendering_method = vr:get_mod_value("VR_RenderingMethod")
+  if supported == "true" and rendering_method == "0" then -- 0 = Native Stereo
+    vr_log("Native Stereo fix enabled")
+    vr.set_mod_value("VR_NativeStereoFix", "true")
+  else
+    vr_log("Native Stereo fix not enabled (supported='"..supported.."', rendering method="..rendering_method..")")
+    -- UEVR may have saved this to the profile while running a build that supports the fix, so reset it
+    vr.set_mod_value("VR_NativeStereoFix", "false")
+  end
+  enable_occlusion_culling()
+end
+
 local function init_bridge()
   -- Get UEVR Bridge via GameInstanceModule UEVRBridge
   local game_instance_module_c = api:find_uobject('Class /Script/SML.GameInstanceModule')
@@ -332,13 +367,7 @@ local function init_bridge()
 
     init_controllers()
 
-    -- enable Native Stereo fix if using JoeyHodge's UEVR
-    if (vr.get_controller_type ~= nil) then
-      vr_log("Native Stereo fix enabled")
-      vr.set_mod_value("VR_NativeStereoFix", "true")
-    else
-      vr_log("Native Stereo fix not enabled")
-    end
+    init_native_stereo_fix()
   end
 end
 
